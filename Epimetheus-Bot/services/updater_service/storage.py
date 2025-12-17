@@ -1,0 +1,56 @@
+"""
+Storage Module
+Handles interactions with Document Repository, Drive Repository, and Vector Database.
+"""
+
+from typing import Dict, Any, List, Optional
+from dotenv import load_dotenv
+
+# Import repositories
+from repository.drive_repository import get_drive_repository
+from repository.document_repository import get_document_repository
+
+load_dotenv()
+
+document_repo = get_document_repository()
+drive_repo = get_drive_repository()
+
+
+def save_document_version(doc_id: str, content: str, version_metadata: Dict[str, Any]):
+    """Save a document version to MongoDB"""
+    return document_repo.save_version(doc_id, content, version_metadata)
+
+
+def load_document_version(doc_id: str, version_id: str) -> Optional[Dict[str, Any]]:
+    """Load a document version from MongoDB"""
+    return document_repo.load_version(doc_id, version_id)
+
+
+def list_document_versions(doc_id: str) -> List[Dict[str, Any]]:
+    """List all versions for a document from MongoDB"""
+    return document_repo.list_versions(doc_id)
+
+
+def chunk_document(content: str, chunk_size: int = 1000) -> List[str]:
+    """Split document into chunks for vector storage"""
+    return document_repo.chunk_document(content, chunk_size)
+
+
+def update_vector_db(doc_id: str, content: str):
+    """Update vector database with document chunks"""
+    document_repo.update_vector_db(doc_id, content)
+
+
+def get_document_metadata(doc_id: str) -> Optional[Dict[str, Any]]:
+    """Helper to safely get metadata"""
+    return document_repo.get_metadata(doc_id)
+
+
+def get_current_content(doc_id: str) -> str:
+    """Helper to get current content from Drive"""
+    return drive_repo.get_document_content(doc_id)
+
+
+def update_drive_content(doc_id: str, old_content: str, new_content: str):
+    """Helper to update drive content"""
+    drive_repo.update_document_content_partial(doc_id, old_content, new_content)
